@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panadería La Esperanza - Gestión de Ventas e Inventario</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- 1. PANTALLA DE INICIO DE SESIÓN -->
+  <div id="login-screen" class="login-container">
+    <div class="login-card">
+      <div class="login-logo">
+        <svg viewBox="0 0 24 24">
+          <!-- Icono de Trigo estilizado -->
+          <path d="M12,2C11.5,4 10,7.5 10,10C10,12 11,13.5 12,14.5C13,13.5 14,12 14,10C14,7.5 12.5,4 12,2M12,15.5C10.5,14 8,11.5 8,8C8,6.5 8.5,5 9,4C8,6 7,8.5 7,11C7,13.5 9,16.5 12,18.5M12,15.5C13.5,14 16,11.5 16,8C16,6.5 15.5,5 15,4C16,6 17,8.5 17,11C17,13.5 15,16.5 12,18.5M12,19C11,19.5 9,21 9,22H15C15,21 13,19.5 12,19Z" />
+        </svg>
+        <h1>Panadería La Esperanza</h1>
+        <p>Sistema de Ventas e Inventario</p>
+      </div>
+      <h2>Iniciar Sesión</h2>
+      
+      <div id="login-error-banner" class="alert-banner error" style="display: none;">
+        <span id="login-error-msg">Usuario o contraseña incorrectos.</span>
+        <span class="alert-close" onclick="this.parentElement.style.display='none'">&times;</span>
+      </div>
+
+      <form id="login-form" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="username">Usuario / Rol</label>
+          <div class="input-wrapper">
+            <select id="username" required>
+              <option value="" disabled selected>Selecciona tu usuario</option>
+              <option value="admin">Administrador (admin)</option>
+              <option value="cajero">Cajero / Vendedor (cajero)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="password">Contraseña</label>
+          <div class="input-wrapper">
+            <input type="password" id="password" placeholder="••••••••" required>
+          </div>
+        </div>
+        <button type="submit" class="login-btn">Iniciar Sesión</button>
+      </form>
+      <div class="login-footer">
+        <p>Usuario demo administrador: <strong>admin</strong> / clave: <strong>admin123</strong></p>
+        <p style="margin-top: 0.5rem;">Usuario demo cajero: <strong>cajero</strong> / clave: <strong>cajero123</strong></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERFAZ PRINCIPAL DEL SISTEMA (DASHBOARD) -->
+  <div id="app-dashboard" class="dashboard-wrapper" style="display: none;">
+    
+    <!-- BARRA LATERAL (SIDEBAR / MENÚ DE NAVEGACIÓN) -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <svg viewBox="0 0 24 24">
+          <path d="M12,2C11.5,4 10,7.5 10,10C10,12 11,13.5 12,14.5C13,13.5 14,12 14,10C14,7.5 12.5,4 12,2M12,15.5C10.5,14 8,11.5 8,8C8,6.5 8.5,5 9,4C8,6 7,8.5 7,11C7,13.5 9,16.5 12,18.5M12,15.5C13.5,14 16,11.5 16,8C16,6.5 15.5,5 15,4C16,6 17,8.5 17,11C17,13.5 15,16.5 12,18.5M12,19C11,19.5 9,21 9,22H15C15,21 13,19.5 12,19Z" />
+        </svg>
+        <div class="sidebar-header-title">
+          <h2>La Esperanza</h2>
+          <p>Panadería & Pastelería</p>
+        </div>
+      </div>
+
+      <nav class="sidebar-menu">
+        <div class="menu-item">
+          <a onclick="switchScreen('menu-principal')" id="nav-menu-principal" class="menu-link active">
+            <svg viewBox="0 0 24 24"><path d="M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z"/></svg>
+            Menú Principal
+          </a>
+        </div>
+        <div class="menu-item">
+          <a onclick="switchScreen('registrar-venta')" id="nav-registrar-venta" class="menu-link">
+            <svg viewBox="0 0 24 24"><path d="M17,18C15.89,18 15,18.89 15,20A2,2 0 0,0 17,22A2,2 0 0,0 19,20C19,18.89 18.1,18 17,18M7,18C5.89,18 5,18.89 5,20A2,2 0 0,0 7,22A2,2 0 0,0 9,20C9,18.89 8.1,18 7,18M7.2,14.63L7.17,14.75A0.25,0.25 0 0,0 7.42,15H19V17H7C5.89,17 5,16.1 5,15C5,14.65 5.09,14.32 5.24,14.04L6.6,11.59L3,4H1V2H4.6L5.27,4H20C20.55,4 21,4.45 21,5C21,5.17 20.95,5.34 20.88,5.5L17.3,11.97C16.96,12.58 16.3,13 15.55,13H8.1L7.2,14.63Z"/></svg>
+            Registrar Venta
+          </a>
+        </div>
+        <div class="menu-item">
+          <a onclick="switchScreen('gestionar-productos')" id="nav-gestionar-productos" class="menu-link">
+            <svg viewBox="0 0 24 24"><path d="M12,13A5,5 0 0,1 7,8A5,5 0 0,1 12,3A5,5 0 0,1 17,8A5,5 0 0,1 12,13M12,4A4,4 0 0,0 8,8A4,4 0 0,0 12,12A4,4 0 0,0 16,8A4,4 0 0,0 12,4M12,15.5C14.7,15.5 20,16.8 20,19.5V21H4V19.5C4,16.8 9.3,15.5 12,15.5M12,16.5C9,16.5 5.4,17.9 5,19.5V20H19V19.5C18.6,17.9 15,16.5 12,16.5Z"/></svg>
+            Gestionar Productos
+          </a>
+        </div>
+        <div class="menu-item">
+          <a onclick="switchScreen('consultar-inventario')" id="nav-consultar-inventario" class="menu-link">
+            <svg viewBox="0 0 24 24"><path d="M17,13H13V17H11V13H7V11H11V7H13V11H17V13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"/></svg>
+            Consultar Inventario
+          </a>
+        </div>
+        <div class="menu-item">
+          <a onclick="switchScreen('historial-ventas')" id="nav-historial-ventas" class="menu-link">
+            <svg viewBox="0 0 24 24"><path d="M13,3A9,9 0 0,0 4,12H1L4.89,15.89L4.9,16L9,12H6A7,7 0 0,1 13,5A7,7 0 0,1 20,12A7,7 0 0,1 13,19C11.07,19 9.32,18.21 8.06,16.94L6.64,18.36C8.27,20 10.5,21 13,21A9,9 0 0,0 22,12A9,9 0 0,0 13,3M12,8V13L16.28,15.54L17,14.33L13.5,12.25V8H12Z"/></svg>
+            Historial de Ventas
+          </a>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-profile">
+          <div class="avatar" id="user-avatar">U</div>
+          <div class="user-info">
+            <h4 id="user-display-name">Nombre de Usuario</h4>
+            <p id="user-display-role">Administrador</p>
+          </div>
+        </div>
+        <button onclick="handleLogout()" class="btn-logout">
+          <svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:currentColor;"><path d="M14.08,15.59L16.67,13H7V11H16.67L14.08,8.41L15.5,7L20.5,12L15.5,17L14.08,15.59M19,3A2,2 0 0,1 21,5V9.67L19,7.67V5H5V19H19V16.33L21,14.33V19A2,2 0 0,1 19,21H5C3.89,21 3,20.1 3,19V5C3,3.89 3.89,3 5,3H19Z"/></svg>
+          Cerrar Sesión
+        </button>
+      </div>
+    </aside>
+
+    <!-- ÁREA DE CONTENIDO CENTRAL -->
+    <main class="main-content">
+      
+      <!-- ENCABEZADO SUPERIOR -->
+      <header class="main-header">
+        <div class="header-title">
+          <h1 id="page-title">Menú Principal</h1>
+          <p id="page-subtitle">Panel de control administrativo</p>
+        </div>
+        <div class="header-date" id="live-clock">
+          Cargando fecha y hora...
+        </div>
+      </header>
+
+      <!-- Banner global para avisos de permisos -->
+      <div id="permission-warning-banner" class="alert-banner error" style="display: none;">
+        <span><strong>Acceso Denegado:</strong> Tu rol actual (Cajero) no tiene permisos para acceder al módulo de Gestión de Productos.</span>
+        <span class="alert-close" onclick="this.parentElement.style.display='none'">&times;</span>
+      </div>
+
+      <!-- Banner global para retroalimentación de éxito -->
+      <div id="action-success-banner" class="alert-banner success" style="display: none;">
+        <span id="success-banner-msg">Operación completada exitosamente.</span>
+        <span class="alert-close" onclick="this.parentElement.style.display='none'">&times;</span>
+      </div>
+
+      <!-- ============================================== -->
+      <!-- 2. PANTALLA: MENÚ PRINCIPAL (DASHBOARD) -->
+      <!-- ============================================== -->
+      <section id="screen-menu-principal" class="dashboard-section active">
+        <!-- Indicadores Rápidos (KPIs) -->
+        <div class="kpi-container">
+          <div class="kpi-card">
+            <div class="kpi-icon green">
+              <svg viewBox="0 0 24 24"><path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4M11,6V13L16.2,16.1L17,14.9L12.5,12.2V6H11Z"/></svg>
+            </div>
+            <div class="kpi-info">
+              <p>Ventas del Día</p>
+              <h3 id="kpi-daily-sales">$0.00</h3>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon blue">
+              <svg viewBox="0 0 24 24"><path d="M21,16.5C21,16.88 20.79,17.21 20.47,17.38L12.57,21.82C12.22,22.02 11.78,22.02 11.43,21.82L3.53,17.38C3.21,17.21 3,16.88 3,16.5V7.5C3,7.12 3.21,6.79 3.53,6.62L11.43,2.18C11.78,1.98 12.22,1.98 12.57,2.18L20.47,6.62C20.79,6.79 21,7.12 21,7.5V16.5M12,4.15L6.04,7.5L12,10.85L17.96,7.5L12,4.15M5,9.2V15.8L11,19.18V12.58L5,9.2M19,9.2L13,12.58V19.18L19,15.8V9.2Z"/></svg>
+            </div>
+            <div class="kpi-info">
+              <p>Total Productos</p>
+              <h3 id="kpi-total-products">0</h3>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon orange">
+              <svg viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22 22 17.5 22 12 17.5 2 12 2M13 17H11V15H13V17M13 13H11V7H13V13Z"/></svg>
+            </div>
+            <div class="kpi-info">
+              <p>Bajo Stock / Alertas</p>
+              <h3 id="kpi-low-stock">0</h3>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tarjetas de Acceso a Módulos (Estilo Dashboard Administrativo) -->
+        <h2 style="font-size: 1.25rem; color: var(--color-secondary); margin-bottom: 1rem; font-weight:600;">Accesos Directos del Sistema</h2>
+        <div class="welcome-grid">
+          
+          <div class="welcome-card action-card">
+            <div class="card-header-icon">
+              <!-- Icono Carrito -->
+              <svg viewBox="0 0 24 24"><path d="M17.5,18A1.5,1.5 0 0,0 16,19.5A1.5,1.5 0 0,0 17.5,21A1.5,1.5 0 0,0 19,19.5A1.5,1.5 0 0,0 17.5,18M7.5,18A1.5,1.5 0 0,0 6,19.5A1.5,1.5 0 0,0 7.5,21A1.5,1.5 0 0,0 9,19.5A1.5,1.5 0 0,0 7.5,18M7.05,14.2L6.1,12L18.4,12L19.8,7L5,7L4.27,5H1V3H5.27L6,5H21.5C21.85,5 22.14,5.2 22.25,5.5C22.36,5.8 22.28,6.1 22.1,6.4L18.6,12.7C18.3,13.2 17.8,13.5 17.2,13.5H8.1L7.05,14.2Z"/></svg>
+            </div>
+            <h3>Registrar Venta</h3>
+            <p>Módulo para que los cajeros o administradores ingresen una nueva venta al sistema con autocalculo de totales.</p>
+            <button onclick="switchScreen('registrar-venta')" class="btn-action">Abrir Terminal Venta</button>
+          </div>
+
+          <div class="welcome-card action-card">
+            <div class="card-header-icon">
+              <!-- Icono Pan / Trigo -->
+              <svg viewBox="0 0 24 24"><path d="M12,2C11.5,4 10,7.5 10,10C10,12 11,13.5 12,14.5C13,13.5 14,12 14,10C14,7.5 12.5,4 12,2M12,15.5C10.5,14 8,11.5 8,8C8,6.5 8.5,5 9,4C8,6 7,8.5 7,11C7,13.5 9,16.5 12,18.5M12,15.5C13.5,14 16,11.5 16,8C16,6.5 15.5,5 15,4C16,6 17,8.5 17,11C17,13.5 15,16.5 12,18.5M12,19C11,19.5 9,21 9,22H15C15,21 13,19.5 12,19Z"/></svg>
+            </div>
+            <h3>Gestionar Productos</h3>
+            <p>Mantenimiento de productos. Permite agregar nuevos panes y postres, actualizar sus precios y stock.</p>
+            <button onclick="switchScreen('gestionar-productos')" class="btn-action">Administrar Catálogo</button>
+          </div>
+
+          <div class="welcome-card action-card">
+            <div class="card-header-icon">
+              <!-- Icono Inventario -->
+              <svg viewBox="0 0 24 24"><path d="M19,19H5V8H19M19,3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3M16.5,11A1.5,1.5 0 0,1 18,12.5A1.5,1.5 0 0,1 16.5,14A1.5,1.5 0 0,1 15,12.5A1.5,1.5 0 0,1 16.5,11M7.5,11A1.5,1.5 0 0,1 9,12.5A1.5,1.5 0 0,1 7.5,14A1.5,1.5 0 0,1 6,12.5A1.5,1.5 0 0,1 7.5,11Z"/></svg>
+            </div>
+            <h3>Consultar Inventario</h3>
+            <p>Monitoreo rápido de las existencias actuales de productos y alertas automáticas de reabastecimiento.</p>
+            <button onclick="switchScreen('consultar-inventario')" class="btn-action">Ver Existencias</button>
+          </div>
+
+          <div class="welcome-card action-card">
+            <div class="card-header-icon">
+              <!-- Icono Historial -->
+              <svg viewBox="0 0 24 24"><path d="M19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.9 20.1 3 19 3M19 19H5V5H19V19M17 12H12V17H17V12Z"/></svg>
+            </div>
+            <h3>Historial de Ventas</h3>
+            <p>Listado de transacciones registradas, desglose financiero por fechas y cálculo de utilidades brutas.</p>
+            <button onclick="switchScreen('historial-ventas')" class="btn-action">Ver Reportes</button>
+          </div>
+
+          <div class="welcome-card action-card-red">
+            <div class="card-header-icon">
+              <!-- Icono Salir -->
+              <svg viewBox="0 0 24 24"><path d="M16.56,5.44L15.11,6.89C16.84,7.94 18,9.83 18,12A6,6 0 0,1 12,18A6,6 0 0,1 6,12C6,9.83 7.16,7.94 8.88,6.88L7.44,5.44C5.18,7.03 3.75,9.66 3.75,12.67A8.25,8.25 0 0,0 12,20.92A8.25,8.25 0 0,0 20.25,12.67C20.25,9.66 18.82,7.03 16.56,5.44M11.25,2H12.75V11H11.25V2Z"/></svg>
+            </div>
+            <h3>Cerrar Sesión</h3>
+            <p>Salir del sistema de forma segura para proteger los registros de auditoría y ventas de la panadería.</p>
+            <button onclick="handleLogout()" class="btn-action">Salir del Sistema</button>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ============================================== -->
+      <!-- 3. PANTALLA: REGISTRAR VENTA -->
+      <!-- ============================================== -->
+      <section id="screen-registrar-venta" class="dashboard-section">
+        <div class="section-grid three-two-columns">
+          
+          <!-- Formulario de Entrada de Venta -->
+          <div class="panel-card">
+            <div class="panel-title">
+              <svg viewBox="0 0 24 24"><path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20M11,10H13V16H11V10M11,8H13V9H11V8Z"/></svg>
+              Agregar Producto a la Venta
+            </div>
+            
+            <form id="sale-add-item-form" onsubmit="addSaleItem(event)">
+              <div class="form-group">
+                <label for="sale-product-select">Seleccionar Producto</label>
+                <div class="input-wrapper">
+                  <select id="sale-product-select" onchange="updateSaleProductPrice()" required>
+                    <option value="" disabled selected>Cargando productos...</option>
+                  </select>
+                </div>
+              </div>
+              
+              <div class="form-group">
+                <label for="sale-qty">Cantidad</label>
+                <div class="input-wrapper">
+                  <input type="number" id="sale-qty" min="1" value="1" oninput="calculateSaleItemTotal()" required>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="sale-price">Precio Unitario (Automático)</label>
+                <div class="input-wrapper">
+                  <input type="text" id="sale-price" value="$0.00" disabled style="background-color: #EFECE7; font-weight: 600;">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="sale-item-total">Subtotal (Automático)</label>
+                <div class="input-wrapper">
+                  <input type="text" id="sale-item-total" value="$0.00" disabled style="background-color: #EFECE7; font-weight: 700; color: var(--color-accent);">
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-large" style="width: 100%; margin-top: 1rem;">
+                <svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:currentColor;"><path d="M19,13H13V19H11V13H7V11H11V5H13V11H19V13Z"/></svg>
+                Agregar al Carrito
+              </button>
+            </form>
+          </div>
+
+          <!-- Carrito de Venta Actual y Guardar -->
+          <div class="panel-card">
+            <div class="panel-title">
+              <svg viewBox="0 0 24 24"><path d="M17,18C15.89,18 15,18.89 15,20A2,2 0 0,0 17,22A2,2 0 0,0 19,20C19,18.89 18.1,18 17,18M7,18C5.89,18 5,18.89 5,20A2,2 0 0,0 7,22A2,2 0 0,0 9,20C9,18.89 8.1,18 7,18M7.2,14.63L7.17,14.75A0.25,0.25 0 0,0 7.42,15H19V17H7C5.89,17 5,16.1 5,15C5,14.65 5.09,14.32 5.24,14.04L6.6,11.59L3,4H1V2H4.6L5.27,4H20C20.55,4 21,4.45 21,5C21,5.17 20.95,5.34 20.88,5.5L17.3,11.97C16.96,12.58 16.3,13 15.55,13H8.1L7.2,14.63Z"/></svg>
+              Detalle de Venta Actual
+            </div>
+
+            <div class="table-container" style="max-height: 250px;">
+              <table id="sale-items-table">
+                <thead>
+                  <tr>
+                    <th>Producto</th>
+                    <th style="width: 80px; text-align: center;">Cant.</th>
+                    <th>Precio U.</th>
+                    <th>Subtotal</th>
+                    <th style="width: 50px; text-align: center;">Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="sale-items-tbody">
+                  <!-- Se cargan dinámicamente -->
+                  <tr>
+                    <td colspan="5" style="text-align: center; color: var(--color-text-muted); font-style: italic;">Ningún producto agregado todavía.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Resumen de Costo y Botón Guardar -->
+            <div class="total-summary-box">
+              <span>TOTAL A COBRAR:</span>
+              <h3 id="sale-total-amount">$0.00</h3>
+            </div>
+
+            <div class="form-actions" style="margin-top: 1.25rem;">
+              <button onclick="clearSaleCart()" class="btn btn-secondary">Limpiar Venta</button>
+              <button onclick="saveSale()" class="btn btn-success">
+                <svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:currentColor;"><path d="M15,9H5V5H15M12,19A3,3 0 0,1 9,16A3,3 0 0,1 12,13A3,3 0 0,1 15,16A3,3 0 0,1 12,19M17,3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V7L17,3Z"/></svg>
+                Guardar Venta
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ============================================== -->
+      <!-- 4. PANTALLA: GESTIÓN DE PRODUCTOS -->
+      <!-- ============================================== -->
+      <section id="screen-gestionar-productos" class="dashboard-section">
+        <div class="section-grid two-columns">
+          
+          <!-- Formulario de Producto -->
+          <div class="panel-card">
+            <div class="panel-title">
+              <svg viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22 22 17.5 22 12 17.5 2 12 2M12 4C13.7 4 15 5.3 15 7S13.7 10 12 10 9 8.7 9 7 10.3 4 12 4M12 20C9.3 20 7.1 18.6 6 16.5C6 14.5 10 13.4 12 13.4S18 14.5 18 16.5C16.9 18.6 14.7 20 12 20Z"/></svg>
+              Detalle del Producto
+            </div>
+
+            <form id="product-form" onsubmit="event.preventDefault()">
+              <!-- Campo oculto para ID del producto en edición -->
+              <input type="hidden" id="prod-id" value="">
+
+              <div class="form-group">
+                <label for="prod-name">Nombre del Producto</label>
+                <div class="input-wrapper">
+                  <input type="text" id="prod-name" placeholder="Ej: Pastel de Fresa" required>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="prod-price">Precio de Venta ($)</label>
+                <div class="input-wrapper">
+                  <input type="number" id="prod-price" min="0.01" step="0.01" placeholder="0.00" required>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="prod-stock">Stock Inicial / Disponible</label>
+                <div class="input-wrapper">
+                  <input type="number" id="prod-stock" min="0" placeholder="0" required>
+                </div>
+              </div>
+
+              <div class="form-actions full-buttons">
+                <button type="button" onclick="saveProduct()" class="btn btn-primary">
+                  <svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:currentColor;"><path d="M15,9H5V5H15M12,19A3,3 0 0,1 9,16A3,3 0 0,1 12,13A3,3 0 0,1 15,16A3,3 0 0,1 12,19M17,3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V7L17,3Z"/></svg>
+                  Guardar / Crear
+                </button>
+                <button type="button" onclick="updateProduct()" class="btn btn-success">
+                  <svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:currentColor;"><path d="M21,10.12H14.22L16.89,7.45C15.54,6.1 13.79,5.28 11.83,5.28C7.94,5.28 4.78,8.44 4.78,12.33C4.78,16.22 7.94,19.39 11.83,19.39C15.11,19.39 17.89,17.11 18.67,14H20.72C19.9,18.25 16.22,21.5 11.83,21.5A9.67,9.67 0 0,1 2.17,11.83A9.67,9.67 0 0,1 11.83,2.17C14.5,2.17 16.94,3.28 18.78,5.11L21,3V10.12Z"/></svg>
+                  Actualizar
+                </button>
+                <button type="button" onclick="deleteProduct()" class="btn btn-danger">
+                  <svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:currentColor;"><path d="M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z"/></svg>
+                  Eliminar
+                </button>
+                <button type="button" onclick="clearProductForm()" class="btn btn-secondary">
+                  Limpiar Campos
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Tabla de Productos Registrados -->
+          <div class="panel-card">
+            <div class="panel-title">
+              <svg viewBox="0 0 24 24"><path d="M3,5H21V7H3V5M3,11H21V13H3V11M3,17H21V19H3V17Z"/></svg>
+              Productos Registrados
+            </div>
+
+            <div class="table-container">
+              <table id="products-management-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Producto</th>
+                    <th>Precio Unitario</th>
+                    <th>Stock Disponible</th>
+                  </tr>
+                </thead>
+                <tbody id="products-management-tbody">
+                  <!-- Se cargan dinámicamente -->
+                </tbody>
+              </table>
+            </div>
+            <p style="font-size: 0.8rem; color: var(--color-text-muted); margin-top: 0.75rem; font-style: italic;">
+              💡 Haz clic en cualquier fila para cargar los datos del producto en el formulario de edición.
+            </p>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ============================================== -->
+      <!-- 5. PANTALLA: CONSULTA DE INVENTARIO -->
+      <!-- ============================================== -->
+      <section id="screen-consultar-inventario" class="dashboard-section">
+        <div class="panel-card">
+          <div class="panel-title">
+            <svg viewBox="0 0 24 24"><path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20M16,11V13H12V17H10V13H6V11H10V7H12V11H16Z"/></svg>
+            Estado Actual del Inventario
+          </div>
+
+          <!-- Buscador de Productos -->
+          <div class="filter-bar">
+            <div class="filter-group" style="max-width: 400px;">
+              <label for="inventory-search-input">Buscar Producto</label>
+              <div class="search-input-wrapper">
+                <svg viewBox="0 0 24 24"><path d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"/></svg>
+                <input type="text" id="inventory-search-input" oninput="filterInventory()" placeholder="Escribe el nombre del pan...">
+              </div>
+            </div>
+          </div>
+
+          <div class="table-container">
+            <table id="inventory-table">
+              <thead>
+                <tr>
+                  <th>Código</th>
+                  <th>Nombre del Producto</th>
+                  <th style="text-align: center;">Cantidad Disponible</th>
+                  <th style="text-align: center;">Estado de Alerta</th>
+                </tr>
+              </thead>
+              <tbody id="inventory-tbody">
+                <!-- Se cargan dinámicamente -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================== -->
+      <!-- 6. PANTALLA: HISTORIAL DE VENTAS -->
+      <!-- ============================================== -->
+      <section id="screen-historial-ventas" class="dashboard-section">
+        <div class="panel-card">
+          <div class="panel-title">
+            <svg viewBox="0 0 24 24"><path d="M12 20C16.4 20 20 16.4 20 12S16.4 4 12 4 4 7.6 4 12 7.6 20 12 20M12 2C17.5 2 22 6.5 22 12S17.5 22 12 22 2 17.5 2 12 6.5 2 12 2M11 6H13V13H11V6M11 15H13V17H11V15Z"/></svg>
+            Historial General de Ventas
+          </div>
+
+          <!-- Filtros de búsqueda -->
+          <div class="filter-bar">
+            <div class="filter-group">
+              <label for="filter-date-from">Fecha Desde</label>
+              <div class="input-wrapper">
+                <input type="date" id="filter-date-from">
+              </div>
+            </div>
+            <div class="filter-group">
+              <label for="filter-date-to">Fecha Hasta</label>
+              <div class="input-wrapper">
+                <input type="date" id="filter-date-to">
+              </div>
+            </div>
+            <button onclick="applySalesFilter()" class="btn btn-primary" style="height: 42px;">
+              <svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:currentColor;"><path d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"/></svg>
+              Consultar
+            </button>
+            <button onclick="resetSalesFilter()" class="btn btn-secondary" style="height: 42px;">
+              Reiniciar
+            </button>
+          </div>
+
+          <!-- Tabla de Ventas -->
+          <div class="table-container">
+            <table id="sales-history-table">
+              <thead>
+                <tr>
+                  <th>Folio Venta</th>
+                  <th>Fecha y Hora</th>
+                  <th>Vendedor / Cajero</th>
+                  <th>Productos Detalle</th>
+                  <th style="text-align: right;">Monto Total</th>
+                </tr>
+              </thead>
+              <tbody id="sales-history-tbody">
+                <!-- Se cargan dinámicamente -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Suma Total -->
+          <div class="total-summary-box" style="align-self: flex-end; width: 350px; margin-top: 1.5rem;">
+            <span>TOTAL VENDIDO:</span>
+            <h3 id="history-total-amount">$0.00</h3>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
